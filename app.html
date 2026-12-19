@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mimados | Panel de Gestión Veterinaria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primario: #F97316;
+      --primario-hover: #EA580C;
+      --secundario: #0F766E;
+      --acento: #F59E0B;
+      --fondo: #FFF7ED;
+      --blanco: #FFFFFF;
+      --borde: #FED7AA;
+      --texto: #1F2937;
+      --texto-suave: #4B5563;
+      --whatsapp: #25D366;
+      --error-bg: #FEE2E2;
+      --error-txt: #991B1B;
+      --ok-bg: #DCFCE7;
+      --ok-txt: #166534;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Comic Sans MS", "Comic Neue", cursive, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--blanco);
+      border-bottom: 2px solid var(--borde);
+      padding: 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: flex-end;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--primario);
+      text-decoration: none;
+    }
+    .logo span.teal { color: var(--secundario); }
+    .paw-o { width: 25px; height: 29px; margin: 0 1px -2px 1px; }
+    .negocio-tag {
+      font-size: 0.9rem;
+      color: var(--secundario);
+      font-weight: 700;
+      background: #CCFBF1;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .plan-tag {
+      font-size: 0.8rem;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid var(--acento);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* Pestañas */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--borde);
+      background: var(--blanco);
+      color: var(--texto-suave);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primario);
+      border-color: var(--primario);
+      color: var(--blanco);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primario); color: var(--blanco); }
+    .btn-primary:hover { background: var(--primario-hover); }
+    .btn-outline { background: var(--blanco); color: var(--secundario); border: 2px solid var(--secundario); }
+    .btn-wa { background: var(--whatsapp); color: var(--blanco); font-size: 0.84rem; padding: 7px 12px; }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+    .btn-danger { background: #FEE2E2; color: #991B1B; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .card {
+      background: var(--blanco);
+      border: 2px solid var(--borde);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 1.18rem;
+      color: var(--secundario);
+      margin-bottom: 12px;
+    }
+    .card h3 {
+      font-size: 1.02rem;
+      color: var(--primario);
+      margin-bottom: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--secundario);
+      margin-bottom: 3px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.8px solid var(--borde);
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #FFFDFB;
+      color: var(--texto);
+    }
+    textarea { resize: vertical; min-height: 58px; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1.5px solid #FFEDD5;
+      vertical-align: middle;
+    }
+    th {
+      color: var(--secundario);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-alerta { background: #FEF3C7; color: #B45309; }
+    .badge-ok { background: #DCFCE7; color: #166534; }
+    .badge-vencida { background: #FEE2E2; color: #991B1B; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: none;
+      z-index: 90;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+    }
+    .toast.ok { display: block; background: var(--ok-bg); color: var(--ok-txt); border: 1.5px solid #86EFAC; }
+    .toast.error { display: block; background: var(--error-bg); color: var(--error-txt); border: 1.5px solid #FCA5A5; }
+
+    .hidden { display: none; }
+    .empty { color: var(--texto-suave); font-size: 0.9rem; padding: 10px 0; }
+
+    @media (max-width: 820px) {
+      .grid-2, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand-box">
+        <a href="app.html" class="logo" aria-label="Mimados">
+          Mimad
+          <svg class="paw-o" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="14" cy="20" rx="6.5" ry="9" transform="rotate(-20 14 20)" fill="#F97316"/>
+            <ellipse cx="26" cy="11" rx="6.5" ry="9.5" transform="rotate(-6 26 11)" fill="#F97316"/>
+            <ellipse cx="40" cy="11" rx="6.5" ry="9.5" transform="rotate(6 40 11)" fill="#F97316"/>
+            <ellipse cx="52" cy="20" rx="6.5" ry="9" transform="rotate(20 52 20)" fill="#F97316"/>
+            <circle cx="33" cy="46" r="19" stroke="#F97316" stroke-width="11" fill="#FFF7ED"/>
+          </svg>
+          <span class="teal">s</span>
+        </a>
+        <span id="lblNegocio" class="negocio-tag">Cargando...</span>
+        <span id="lblPlan" class="plan-tag">Prueba</span>
+      </div>
+      <button id="btnSalir" class="btn btn-outline btn-sm">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tabClientes">Clientes y Mascotas</button>
+      <button class="tab-btn" data-tab="tabVacunas">Vacunas y Alertas</button>
+      <button class="tab-btn" data-tab="tabPeluqueria">Agenda Peluquería</button>
+      <button class="tab-btn" data-tab="tabConfig">Configuración</button>
+    </nav>
+
+    <!-- TAB 1: CLIENTES Y MASCOTAS -->
+    <section id="tabClientes" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Nuevo propietario</h3>
+          <form id="formProp" class="form-grid">
+            <div class="full">
+              <label for="propNombre">Nombre completo</label>
+              <input id="propNombre" required placeholder="Ej. Carlos Gómez" />
+            </div>
+            <div>
+              <label for="propTel">WhatsApp / Teléfono</label>
+              <input id="propTel" required placeholder="3001234567" />
+            </div>
+            <div>
+              <label for="propCorreo">Correo (opcional)</label>
+              <input id="propCorreo" type="email" placeholder="cliente@correo.com" />
+            </div>
+            <div class="full">
+              <label for="propDir">Dirección (opcional)</label>
+              <input id="propDir" placeholder="Barrio / dirección" />
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-primary">Guardar propietario</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Nueva mascota</h3>
+          <form id="formMasc" class="form-grid">
+            <div class="full">
+              <label for="mascCliente">Propietario</label>
+              <select id="mascCliente" required></select>
+            </div>
+            <div>
+              <label for="mascNombre">Nombre de la mascota</label>
+              <input id="mascNombre" required placeholder="Ej. Luna" />
+            </div>
+            <div>
+              <label for="mascEspecie">Especie</label>
+              <select id="mascEspecie">
+                <option value="Perro">Perro</option>
+                <option value="Gato">Gato</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div>
+              <label for="mascRaza">Raza</label>
+              <input id="mascRaza" placeholder="Ej. Golden Retriever" />
+            </div>
+            <div>
+              <label for="mascPeso">Peso (kg)</label>
+              <input id="mascPeso" type="number" step="0.1" placeholder="12.5" />
+            </div>
+            <div>
+              <label for="mascSexo">Sexo</label>
+              <select id="mascSexo">
+                <option value="Hembra">Hembra</option>
+                <option value="Macho">Macho</option>
+              </select>
+            </div>
+            <div>
+              <label for="mascNac">Nacimiento (opcional)</label>
+              <input id="mascNac" type="date" />
+            </div>
+            <div class="full">
+              <label for="mascObs">Observaciones</label>
+              <textarea id="mascObs" placeholder="Alergias, temperamento, notas..."></textarea>
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-primary">Guardar mascota</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Mascotas registradas</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mascota</th>
+                <th>Especie / Raza</th>
+                <th>Propietario</th>
+                <th>WhatsApp</th>
+                <th>Notas</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMascotas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VACUNAS -->
+    <section id="tabVacunas" class="tab-panel hidden">
+      <div class="card">
+        <h3>Registrar vacuna o desparasitación</h3>
+        <form id="formVac" class="form-grid">
+          <div>
+            <label for="vacMascota">Mascota</label>
+            <select id="vacMascota" required></select>
+          </div>
+          <div>
+            <label for="vacTipo">Tipo</label>
+            <select id="vacTipo">
+              <option value="Vacuna">Vacuna</option>
+              <option value="Desparasitación">Desparasitación</option>
+            </select>
+          </div>
+          <div>
+            <label for="vacProducto">Producto / Lote</label>
+            <input id="vacProducto" required placeholder="Ej. Rabia - Lote 102" />
+          </div>
+          <div>
+            <label for="vacFecha">Fecha aplicación</label>
+            <input id="vacFecha" type="date" required />
+          </div>
+          <div>
+            <label for="vacProximo">Próximo refuerzo</label>
+            <input id="vacProximo" type="date" required />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" class="btn btn-primary">Guardar registro</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Control y alertas de refuerzos</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mascota</th>
+                <th>Tipo / Producto</th>
+                <th>Aplicación</th>
+                <th>Próximo refuerzo</th>
+                <th>Estado</th>
+                <th>WhatsApp</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyVacunas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AGENDA PELUQUERÍA -->
+    <section id="tabPeluqueria" class="tab-panel hidden">
+      <div class="card">
+        <h3>Agendar cita de baño / peluquería</h3>
+        <form id="formCita" class="form-grid">
+          <div>
+            <label for="citaMascota">Mascota</label>
+            <select id="citaMascota" required></select>
+          </div>
+          <div>
+            <label for="citaServicio">Servicio</label>
+            <input id="citaServicio" required placeholder="Ej. Baño y corte completo" />
+          </div>
+          <div>
+            <label for="citaFecha">Fecha</label>
+            <input id="citaFecha" type="date" required />
+          </div>
+          <div>
+            <label for="citaHora">Hora</label>
+            <input id="citaHora" type="time" required />
+          </div>
+          <div>
+            <label for="citaResp">Responsable</label>
+            <input id="citaResp" placeholder="Nombre del peluquero" />
+          </div>
+          <div>
+            <label for="citaPrecio">Precio (COP)</label>
+            <input id="citaPrecio" type="number" min="0" step="500" placeholder="45000" required />
+          </div>
+          <div class="full">
+            <button type="submit" class="btn btn-primary">Agendar cita</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Agenda de citas</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha / Hora</th>
+                <th>Mascota</th>
+                <th>Servicio</th>
+                <th>Precio (COP)</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCitas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CONFIGURACIÓN -->
+    <section id="tabConfig" class="tab-panel hidden">
+      <div class="card" style="max-width:540px;">
+        <h2>Configuración de tu veterinaria</h2>
+        <form id="formConfig" class="form-grid">
+          <div class="full">
+            <label for="cfgNombre">Nombre del negocio</label>
+            <input id="cfgNombre" required />
+          </div>
+          <div class="full">
+            <label for="cfgWhatsapp">WhatsApp del negocio</label>
+            <input id="cfgWhatsapp" placeholder="3001234567" />
+          </div>
+          <div class="full">
+            <label for="cfgColor">Color principal (HEX)</label>
+            <input id="cfgColor" type="color" style="height:44px; padding:4px;" />
+          </div>
+          <div class="full">
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://oirxthfhdmgtgcpbjenx.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_MBFYZrFRGAaIL6F7pBBFFA_NTQ9_3tp";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let vetActual = null;
+    let propietarios = [];
+    let mascotas = [];
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toast(msg, tipo = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + tipo;
+      setTimeout(() => { el.className = "toast"; }, 3200);
+    }
+
+    function formatCOP(n) {
+      return "$" + Number(n || 0).toLocaleString("es-CO");
+    }
+
+    function limpiarTelColombia(tel) {
+      const digitos = String(tel || "").replace(/\D/g, "");
+      if (digitos.length === 10) return "57" + digitos;
+      return digitos;
+    }
+
+    function linkWhatsApp(tel, mensaje) {
+      const num = limpiarTelColombia(tel);
+      return `https://wa.me/${num}?text=${encodeURIComponent(mensaje)}`;
+    }
+
+    // Navegación de pestañas
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    // Cerrar sesión
+    document.getElementById("btnSalir").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      window.location.href = "registro.html";
+    });
+
+    async function iniciar() {
+      const { data: sessData } = await sb.auth.getSession();
+      if (!sessData.session) {
+        window.location.href = "registro.html";
+        return;
+      }
+
+      const { data: vets, error } = await sb
+        .from("mimados_veterinarias")
+        .select("*")
+        .eq("user_id", sessData.session.user.id)
+        .limit(1);
+
+      if (error || !vets || vets.length === 0) {
+        toast("No se encontró el perfil de tu veterinaria.", "error");
+        return;
+      }
+
+      vetActual = vets[0];
+      document.getElementById("lblNegocio").textContent = vetActual.nombre_negocio;
+      const finPrueba = vetActual.prueba_hasta
+        ? new Date(vetActual.prueba_hasta).toLocaleDateString("es-CO")
+        : "";
+      document.getElementById("lblPlan").textContent =
+        vetActual.plan_estado === "activo"
+          ? "Plan Activo"
+          : `Prueba hasta ${finPrueba}`;
+
+      document.getElementById("cfgNombre").value = vetActual.nombre_negocio || "";
+      document.getElementById("cfgWhatsapp").value = vetActual.telefono_whatsapp || "";
+      document.getElementById("cfgColor").value = vetActual.color_primario || "#F97316";
+
+      if (vetActual.color_primario) {
+        document.documentElement.style.setProperty("--primario", vetActual.color_primario);
+      }
+
+      const hoy = new Date().toISOString().split("T")[0];
+      document.getElementById("vacFecha").value = hoy;
+      document.getElementById("citaFecha").value = hoy;
+
+      await cargarTodo();
+    }
+
+    async function cargarTodo() {
+      await cargarPropietariosYMascotas();
+      await cargarVacunas();
+      await cargarCitas();
+    }
+
+    async function cargarPropietariosYMascotas() {
+      const { data: props } = await sb
+        .from("mimados_propietarios")
+        .select("*")
+        .eq("id_veterinaria", vetActual.id_veterinaria)
+        .order("nombre");
+      propietarios = props || [];
+
+      const selProp = document.getElementById("mascCliente");
+      selProp.innerHTML = propietarios.length
+        ? propietarios.map(p => `<option value="${esc(p.id_cliente)}">${esc(p.nombre)} (${esc(p.telefono)})</option>`).join("")
+        : `<option value="">Primero crea un propietario</option>`;
+
+      const { data: mascs } = await sb
+        .from("mimados_mascotas")
+        .select("*")
+        .eq("id_veterinaria", vetActual.id_veterinaria)
+        .order("nombre");
+      mascotas = mascs || [];
+
+      const propMap = Object.fromEntries(propietarios.map(p => [p.id_cliente, p]));
+
+      const optMasc = mascotas.length
+        ? mascotas.map(m => `<option value="${esc(m.id_mascota)}">${esc(m.nombre)} - ${esc(propMap[m.id_cliente]?.nombre || "")}</option>`).join("")
+        : `<option value="">Primero registra una mascota</option>`;
+      document.getElementById("vacMascota").innerHTML = optMasc;
+      document.getElementById("citaMascota").innerHTML = optMasc;
+
+      const tbody = document.getElementById("tbodyMascotas");
+      if (!mascotas.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">Aún no hay mascotas registradas.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = mascotas.map(m => {
+        const p = propMap[m.id_cliente] || {};
+        return `
+          <tr>
+            <td><strong>${esc(m.nombre)}</strong><br><small>${esc(m.sexo || "")} ${m.peso ? "· " + esc(m.peso) + " kg" : ""}</small></td>
+            <td>${esc(m.especie)} ${m.raza ? "· " + esc(m.raza) : ""}</td>
+            <td>${esc(p.nombre || "—")}</td>
+            <td>${esc(p.telefono || "—")}</td>
+            <td>${esc(m.observaciones || "—")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function cargarVacunas() {
+      const { data } = await sb
+        .from("mimados_vacunas")
+        .select("*")
+        .eq("id_veterinaria", vetActual.id_veterinaria)
+        .order("fecha_proximo_refuerzo", { ascending: true });
+      const regs = data || [];
+      const mascMap = Object.fromEntries(mascotas.map(m => [m.id_mascota, m]));
+      const propMap = Object.fromEntries(propietarios.map(p => [p.id_cliente, p]));
+      const hoy = new Date().toISOString().split("T")[0];
+
+      const tbody = document.getElementById("tbodyVacunas");
+      if (!regs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">Aún no hay registros de vacunas o desparasitación.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = regs.map(r => {
+        const m = mascMap[r.id_mascota] || {};
+        const p = propMap[m.id_cliente] || {};
+        let badge = `<span class="badge badge-ok">Al día</span>`;
+        if (r.fecha_proximo_refuerzo < hoy) {
+          badge = `<span class="badge badge-vencida">Vencido</span>`;
+        } else {
+          const diff = (new Date(r.fecha_proximo_refuerzo) - new Date(hoy)) / (1000 * 60 * 60 * 24);
+          if (diff <= 7) badge = `<span class="badge badge-alerta">Próximo</span>`;
+        }
+        const msg = `¡Hola ${p.nombre || ""}! En ${vetActual.nombre_negocio} te recordamos que a ${m.nombre || "tu mascota"} le corresponde su refuerzo de ${r.tipo} (${r.producto_lote}) el ${r.fecha_proximo_refuerzo}. ¿Te agendamos espacio? 🐾`;
+        return `
+          <tr>
+            <td><strong>${esc(m.nombre || "—")}</strong></td>
+            <td>${esc(r.tipo)}<br><small>${esc(r.producto_lote)}</small></td>
+            <td>${esc(r.fecha_aplicacion)}</td>
+            <td><strong>${esc(r.fecha_proximo_refuerzo)}</strong></td>
+            <td>${badge}</td>
+            <td><a class="btn btn-wa" href="${linkWhatsApp(p.telefono, msg)}" target="_blank" rel="noopener">Recordar</a></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function cargarCitas() {
+      const { data } = await sb
+        .from("mimados_agenda_peluqueria")
+        .select("*")
+        .eq("id_veterinaria", vetActual.id_veterinaria)
+        .order("fecha", { ascending: true })
+        .order("hora", { ascending: true });
+      const citas = data || [];
+      const mascMap = Object.fromEntries(mascotas.map(m => [m.id_mascota, m]));
+      const propMap = Object.fromEntries(propietarios.map(p => [p.id_cliente, p]));
+
+      const tbody = document.getElementById("tbodyCitas");
+      if (!citas.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">No hay citas agendadas todavía.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = citas.map(c => {
+        const m = mascMap[c.id_mascota] || {};
+        const p = propMap[m.id_cliente] || {};
+        const horaCorta = String(c.hora || "").slice(0, 5);
+        const msg = `¡Hola ${p.nombre || ""}! En ${vetActual.nombre_negocio} confirmamos la cita de ${m.nombre || "tu mascota"} para ${c.servicio} el ${c.fecha} a las ${horaCorta}. ¡Los esperamos! 🐾`;
+        return `
+          <tr>
+            <td><strong>${esc(c.fecha)}</strong><br><small>${esc(horaCorta)}</small></td>
+            <td>${esc(m.nombre || "—")}<br><small>${esc(p.nombre || "")}</small></td>
+            <td>${esc(c.servicio)}${c.responsable ? "<br><small>" + esc(c.responsable) + "</small>" : ""}</td>
+            <td><strong>${formatCOP(c.precio)}</strong></td>
+            <td>
+              <select class="btn-sm" onchange="cambiarEstadoCita('${esc(c.id_cita)}', this.value)">
+                <option value="agendada" ${c.estado === "agendada" ? "selected" : ""}>Agendada</option>
+                <option value="en_proceso" ${c.estado === "en_proceso" ? "selected" : ""}>En proceso</option>
+                <option value="completada" ${c.estado === "completada" ? "selected" : ""}>Completada</option>
+                <option value="cancelada" ${c.estado === "cancelada" ? "selected" : ""}>Cancelada</option>
+              </select>
+            </td>
+            <td><a class="btn btn-wa" href="${linkWhatsApp(p.telefono, msg)}" target="_blank" rel="noopener">WhatsApp</a></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.cambiarEstadoCita = async (id_cita, estado) => {
+      const { error } = await sb
+        .from("mimados_agenda_peluqueria")
+        .update({ estado })
+        .eq("id_cita", id_cita);
+      if (error) toast("No se pudo actualizar el estado.", "error");
+      else toast("Estado actualizado.");
+    };
+
+    // Guardar propietario
+    document.getElementById("formProp").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await sb.from("mimados_propietarios").insert({
+        id_veterinaria: vetActual.id_veterinaria,
+        nombre: document.getElementById("propNombre").value.trim(),
+        telefono: document.getElementById("propTel").value.trim(),
+        correo: document.getElementById("propCorreo").value.trim() || null,
+        direccion: document.getElementById("propDir").value.trim() || null
+      });
+      if (error) return toast("Error al guardar propietario: " + error.message, "error");
+      e.target.reset();
+      toast("Propietario guardado.");
+      await cargarPropietariosYMascotas();
+    });
+
+    // Guardar mascota
+    document.getElementById("formMasc").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id_cliente = document.getElementById("mascCliente").value;
+      if (!id_cliente) return toast("Primero crea un propietario.", "error");
+      const { error } = await sb.from("mimados_mascotas").insert({
+        id_veterinaria: vetActual.id_veterinaria,
+        id_cliente,
+        nombre: document.getElementById("mascNombre").value.trim(),
+        especie: document.getElementById("mascEspecie").value,
+        raza: document.getElementById("mascRaza").value.trim() || null,
+        peso: document.getElementById("mascPeso").value ? Number(document.getElementById("mascPeso").value) : null,
+        sexo: document.getElementById("mascSexo").value,
+        fecha_nacimiento: document.getElementById("mascNac").value || null,
+        observaciones: document.getElementById("mascObs").value.trim() || null
+      });
+      if (error) return toast("Error al guardar mascota: " + error.message, "error");
+      e.target.reset();
+      toast("Mascota guardada.");
+      await cargarPropietariosYMascotas();
+    });
+
+    // Guardar vacuna
+    document.getElementById("formVac").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id_mascota = document.getElementById("vacMascota").value;
+      if (!id_mascota) return toast("Primero registra una mascota.", "error");
+      const { error } = await sb.from("mimados_vacunas").insert({
+        id_veterinaria: vetActual.id_veterinaria,
+        id_mascota,
+        tipo: document.getElementById("vacTipo").value,
+        producto_lote: document.getElementById("vacProducto").value.trim(),
+        fecha_aplicacion: document.getElementById("vacFecha").value,
+        fecha_proximo_refuerzo: document.getElementById("vacProximo").value
+      });
+      if (error) return toast("Error al guardar vacuna: " + error.message, "error");
+      e.target.reset();
+      toast("Registro de vacuna guardado.");
+      await cargarVacunas();
+    });
+
+    // Guardar cita
+    document.getElementById("formCita").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id_mascota = document.getElementById("citaMascota").value;
+      if (!id_mascota) return toast("Primero registra una mascota.", "error");
+      const { error } = await sb.from("mimados_agenda_peluqueria").insert({
+        id_veterinaria: vetActual.id_veterinaria,
+        id_mascota,
+        servicio: document.getElementById("citaServicio").value.trim(),
+        fecha: document.getElementById("citaFecha").value,
+        hora: document.getElementById("citaHora").value,
+        responsable: document.getElementById("citaResp").value.trim() || null,
+        precio: Number(document.getElementById("citaPrecio").value || 0)
+      });
+      if (error) return toast("Error al agendar cita: " + error.message, "error");
+      e.target.reset();
+      toast("Cita agendada.");
+      await cargarCitas();
+    });
+
+    // Guardar configuración
+    document.getElementById("formConfig").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre_negocio = document.getElementById("cfgNombre").value.trim();
+      const telefono_whatsapp = document.getElementById("cfgWhatsapp").value.trim();
+      const color_primario = document.getElementById("cfgColor").value;
+      const { error } = await sb
+        .from("mimados_veterinarias")
+        .update({ nombre_negocio, telefono_whatsapp, color_primario })
+        .eq("id_veterinaria", vetActual.id_veterinaria);
+      if (error) return toast("No se pudo guardar la configuración.", "error");
+      vetActual.nombre_negocio = nombre_negocio;
+      vetActual.telefono_whatsapp = telefono_whatsapp;
+      vetActual.color_primario = color_primario;
+      document.getElementById("lblNegocio").textContent = nombre_negocio;
+      document.documentElement.style.setProperty("--primario", color_primario);
+      toast("Configuración actualizada.");
+    });
+
+    iniciar();
+  </script>
+</body>
+</html>
