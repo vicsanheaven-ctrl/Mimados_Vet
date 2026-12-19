@@ -1,7 +1,7 @@
 {
   "name": "Mimados - Gestión Veterinaria",
   "short_name": "Mimados",
-  "description": "Agenda de baños, vacunas y recordatorios por WhatsApp para veterinarias y peluquerías caninas.",
+  "description": "Agenda de baños, desparasitación, vacunas y recordatorios por WhatsApp para veterinarias y peluquerías de perros y gatos.",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
