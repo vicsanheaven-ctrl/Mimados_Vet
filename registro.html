@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mimados | Empieza tu prueba gratis de 5 días</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primario: #F97316;
+      --primario-hover: #EA580C;
+      --secundario: #0F766E;
+      --acento: #F59E0B;
+      --fondo: #FFF7ED;
+      --blanco: #FFFFFF;
+      --borde: #FED7AA;
+      --texto: #1F2937;
+      --texto-suave: #4B5563;
+      --error-bg: #FEE2E2;
+      --error-txt: #991B1B;
+      --ok-bg: #DCFCE7;
+      --ok-txt: #166534;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Comic Sans MS", "Comic Neue", cursive, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: flex-end;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--primario);
+      text-decoration: none;
+      margin-bottom: 18px;
+    }
+    .logo span.teal { color: var(--secundario); }
+    .paw-o {
+      display: inline-block;
+      width: 34px;
+      height: 38px;
+      margin: 0 1px -3px 1px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--blanco);
+      border: 2px solid var(--borde);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 26px rgba(15, 118, 110, 0.08);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--fondo);
+      padding: 6px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+      border: 1.5px solid var(--borde);
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 8px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--texto-suave);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--primario);
+      color: var(--blanco);
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      color: var(--secundario);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .sub {
+      font-size: 0.92rem;
+      color: var(--texto-suave);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--secundario);
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--borde);
+      font-family: inherit;
+      font-size: 0.96rem;
+      background: #FFFDFB;
+      color: var(--texto);
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--primario);
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primario);
+      color: var(--blanco);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(249, 115, 22, 0.25);
+    }
+    .btn-submit:hover { background: var(--primario-hover); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .msg {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .msg.error { display: block; background: var(--error-bg); color: var(--error-txt); }
+    .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-txt); }
+
+    .volver {
+      margin-top: 18px;
+      font-size: 0.9rem;
+      color: var(--secundario);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <a href="landing.html" class="logo" aria-label="Mimados Inicio">
+    Mimad
+    <svg class="paw-o" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <ellipse cx="14" cy="20" rx="6.5" ry="9" transform="rotate(-20 14 20)" fill="#F97316"/>
+      <ellipse cx="26" cy="11" rx="6.5" ry="9.5" transform="rotate(-6 26 11)" fill="#F97316"/>
+      <ellipse cx="40" cy="11" rx="6.5" ry="9.5" transform="rotate(6 40 11)" fill="#F97316"/>
+      <ellipse cx="52" cy="20" rx="6.5" ry="9" transform="rotate(20 52 20)" fill="#F97316"/>
+      <circle cx="33" cy="46" r="19" stroke="#F97316" stroke-width="11" fill="#FFF7ED"/>
+    </svg>
+    <span class="teal">s</span>
+  </a>
+
+  <div class="card">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabRegistro">Prueba 5 días</button>
+      <button type="button" class="tab-btn" id="tabLogin">Iniciar sesión</button>
+    </div>
+
+    <!-- FORMULARIO DE REGISTRO -->
+    <form id="formRegistro">
+      <h1>Crea tu cuenta gratis</h1>
+      <p class="sub">Activa tu veterinaria o peluquería en menos de 1 minuto.</p>
+
+      <div class="field">
+        <label for="regNegocio">Nombre de tu veterinaria / peluquería</label>
+        <input type="text" id="regNegocio" placeholder="Ej. Veterinaria Huellitas" required />
+      </div>
+      <div class="field">
+        <label for="regWhatsapp">WhatsApp del negocio</label>
+        <input type="tel" id="regWhatsapp" placeholder="Ej. 3001234567" required />
+      </div>
+      <div class="field">
+        <label for="regEmail">Correo electrónico</label>
+        <input type="email" id="regEmail" placeholder="tu@correo.com" required />
+      </div>
+      <div class="field">
+        <label for="regPassword">Contraseña (mínimo 6 caracteres)</label>
+        <input type="password" id="regPassword" minlength="6" placeholder="••••••••" required />
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnRegistro">Empezar prueba gratis</button>
+    </form>
+
+    <!-- FORMULARIO DE LOGIN -->
+    <form id="formLogin" class="hidden">
+      <h1>¡Hola de nuevo!</h1>
+      <p class="sub">Ingresa para ver tu agenda de baños y vacunas.</p>
+
+      <div class="field">
+        <label for="logEmail">Correo electrónico</label>
+        <input type="email" id="logEmail" placeholder="tu@correo.com" required />
+      </div>
+      <div class="field">
+        <label for="logPassword">Contraseña</label>
+        <input type="password" id="logPassword" placeholder="••••••••" required />
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnLogin">Entrar a Mimados</button>
+    </form>
+
+    <div id="mensaje" class="msg"></div>
+  </div>
+
+  <a href="landing.html" class="volver">← Volver a la página principal</a>
+
+  <script>
+    const SUPABASE_URL = "https://oirxthfhdmgtgcpbjenx.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_MBFYZrFRGAaIL6F7pBBFFA_NTQ9_3tp";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const tabRegistro = document.getElementById("tabRegistro");
+    const tabLogin = document.getElementById("tabLogin");
+    const formRegistro = document.getElementById("formRegistro");
+    const formLogin = document.getElementById("formLogin");
+    const mensaje = document.getElementById("mensaje");
+
+    function mostrarMensaje(texto, tipo) {
+      mensaje.textContent = texto;
+      mensaje.className = "msg " + tipo;
+    }
+
+    tabRegistro.addEventListener("click", () => {
+      tabRegistro.classList.add("active");
+      tabLogin.classList.remove("active");
+      formRegistro.classList.remove("hidden");
+      formLogin.classList.add("hidden");
+      mensaje.className = "msg";
+    });
+
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabRegistro.classList.remove("active");
+      formLogin.classList.remove("hidden");
+      formRegistro.classList.add("hidden");
+      mensaje.className = "msg";
+    });
+
+    // Registro con prueba gratis de 5 días
+    formRegistro.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnRegistro");
+      btn.disabled = true;
+      btn.textContent = "Creando tu cuenta...";
+      mensaje.className = "msg";
+
+      const nombre_negocio = document.getElementById("regNegocio").value.trim();
+      const telefono_whatsapp = document.getElementById("regWhatsapp").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+
+      try {
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) throw error;
+
+        if (!data.session) {
+          mostrarMensaje(
+            "Cuenta creada. Revisa tu correo para confirmar el acceso y luego inicia sesión aquí.",
+            "ok"
+          );
+          btn.disabled = false;
+          btn.textContent = "Empezar prueba gratis";
+          return;
+        }
+
+        // Crear el registro inicial de la veterinaria en mimados_veterinarias
+        const { error: errVet } = await sb.from("mimados_veterinarias").insert({
+          user_id: data.user.id,
+          nombre_negocio,
+          telefono_whatsapp,
+          color_primario: "#F97316",
+          plan_estado: "prueba"
+        });
+        if (errVet) throw errVet;
+
+        mostrarMensaje("¡Listo! Redirigiendo a tu panel de Mimados...", "ok");
+        setTimeout(() => { window.location.href = "app.html"; }, 900);
+      } catch (err) {
+        mostrarMensaje(err.message || "No se pudo crear la cuenta. Intenta de nuevo.", "error");
+        btn.disabled = false;
+        btn.textContent = "Empezar prueba gratis";
+      }
+    });
+
+    // Inicio de sesión
+    formLogin.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnLogin");
+      btn.disabled = true;
+      btn.textContent = "Ingresando...";
+      mensaje.className = "msg";
+
+      const email = document.getElementById("logEmail").value.trim();
+      const password = document.getElementById("logPassword").value;
+
+      try {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        window.location.href = "app.html";
+      } catch (err) {
+        mostrarMensaje("Correo o contraseña incorrectos.", "error");
+        btn.disabled = false;
+        btn.textContent = "Entrar a Mimados";
+      }
+    });
+
+    // Si ya hay sesión activa, ir directo al panel
+    (async () => {
+      const { data } = await sb.auth.getSession();
+      if (data.session) window.location.href = "app.html";
+    })();
+  </script>
+</body>
+</html>
