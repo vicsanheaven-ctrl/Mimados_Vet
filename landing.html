@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mimados | Gestión simple para veterinarias y peluquerías caninas</title>
+  <meta name="description" content="Organiza fichas de mascotas, vacunas, baños y recordatorios automáticos por WhatsApp en tu veterinaria o peluquería canina." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primario: #F97316;
+      --primario-hover: #EA580C;
+      --secundario: #0F766E;
+      --acento: #F59E0B;
+      --fondo: #FFF7ED;
+      --blanco: #FFFFFF;
+      --borde: #FED7AA;
+      --texto: #1F2937;
+      --texto-suave: #4B5563;
+      --whatsapp: #25D366;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Comic Sans MS", "Comic Neue", cursive, sans-serif;
+      background-color: var(--fondo);
+      color: var(--texto);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      background: var(--blanco);
+      border-bottom: 2px solid var(--borde);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: flex-end;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--primario);
+      text-decoration: none;
+      letter-spacing: 0.5px;
+    }
+    .logo span.teal { color: var(--secundario); }
+    .paw-o {
+      display: inline-block;
+      width: 30px;
+      height: 34px;
+      margin: 0 1px -3px 1px;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--primario);
+      color: var(--blanco);
+      box-shadow: 0 6px 14px rgba(249, 115, 22, 0.25);
+    }
+    .btn-primary:hover { background: var(--primario-hover); }
+    .btn-outline {
+      background: var(--blanco);
+      color: var(--secundario);
+      border: 2px solid var(--secundario);
+    }
+    .btn-wa {
+      background: var(--whatsapp);
+      color: var(--blanco);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 44px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid var(--acento);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 2.35rem;
+      line-height: 1.2;
+      color: var(--secundario);
+      margin-bottom: 16px;
+    }
+    h1 .resaltado { color: var(--primario); }
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--texto-suave);
+      margin-bottom: 24px;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .microcopy {
+      font-size: 0.86rem;
+      color: var(--texto-suave);
+    }
+
+    /* Mockup Card */
+    .mockup-card {
+      background: var(--blanco);
+      border: 2px solid var(--borde);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 12px 26px rgba(15, 118, 110, 0.08);
+    }
+    .mockup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed var(--borde);
+    }
+    .pill-alerta {
+      background: #FEF3C7;
+      color: #B45309;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .wa-preview {
+      background: #E7F9EE;
+      border: 1px solid #86EFAC;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.92rem;
+      margin: 12px 0;
+    }
+
+    /* Secciones */
+    section { padding: 44px 0; }
+    .section-title {
+      text-align: center;
+      font-size: 1.9rem;
+      color: var(--secundario);
+      margin-bottom: 10px;
+    }
+    .section-subtitle {
+      text-align: center;
+      color: var(--texto-suave);
+      max-width: 640px;
+      margin: 0 auto 30px;
+    }
+
+    .grid-2, .grid-4 {
+      display: grid;
+      gap: 20px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .card {
+      background: var(--blanco);
+      border: 2px solid var(--borde);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .card h3 {
+      color: var(--primario);
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+    .card ul {
+      padding-left: 18px;
+      color: var(--texto-suave);
+    }
+    .card li { margin-bottom: 6px; }
+    .card-teal { border-color: #99F6E4; }
+    .card-teal h3 { color: var(--secundario); }
+
+    /* Precios */
+    .pricing-card {
+      background: var(--blanco);
+      border: 2px solid var(--borde);
+      border-radius: 22px;
+      padding: 28px;
+      text-align: center;
+      position: relative;
+    }
+    .pricing-card.destacado {
+      border-color: var(--primario);
+      box-shadow: 0 12px 24px rgba(249, 115, 22, 0.14);
+    }
+    .tag-ahorro {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--secundario);
+      color: var(--blanco);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .precio {
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--primario);
+      margin: 10px 0 4px;
+    }
+    .pricing-card ul {
+      list-style: none;
+      margin: 18px 0 22px;
+      color: var(--texto-suave);
+    }
+    .pricing-card li { margin-bottom: 8px; }
+
+    /* FAQ */
+    .faq-item {
+      background: var(--blanco);
+      border: 1.5px solid var(--borde);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+    .faq-item strong { color: var(--secundario); display: block; margin-bottom: 4px; }
+
+    /* Footer */
+    footer {
+      background: var(--secundario);
+      color: var(--blanco);
+      text-align: center;
+      padding: 36px 20px;
+      margin-top: 30px;
+    }
+    footer p { margin-bottom: 14px; opacity: 0.92; }
+
+    @media (max-width: 860px) {
+      .hero-grid, .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      h1 { font-size: 1.9rem; }
+      .nav { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo" aria-label="Mimados Inicio">
+        Mimad
+        <svg class="paw-o" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Pulpejos superiores -->
+          <ellipse cx="14" cy="20" rx="6.5" ry="9" transform="rotate(-20 14 20)" fill="#F97316"/>
+          <ellipse cx="26" cy="11" rx="6.5" ry="9.5" transform="rotate(-6 26 11)" fill="#F97316"/>
+          <ellipse cx="40" cy="11" rx="6.5" ry="9.5" transform="rotate(6 40 11)" fill="#F97316"/>
+          <ellipse cx="52" cy="20" rx="6.5" ry="9" transform="rotate(20 52 20)" fill="#F97316"/>
+          <!-- Almohadilla central en forma de letra O -->
+          <circle cx="33" cy="46" r="19" stroke="#F97316" stroke-width="11" fill="#FFF7ED"/>
+        </svg>
+        <span class="teal">s</span>
+      </a>
+      <div class="nav-actions">
+        <a href="registro.html" class="btn btn-outline">Probar 5 días gratis</a>
+        <a href="#precios" class="btn btn-primary">Ver planes</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge">Hecho para veterinarias y peluquerías caninas en Colombia</span>
+        <h1>Tu agenda de <span class="resaltado">baños y vacunas</span> organizada en un solo lugar</h1>
+        <p>Deja atrás el cuaderno y los mensajes olvidados. Con <strong>Mimados</strong> llevas las fichas de cada mascota, controlas refuerzos y envías recordatorios por WhatsApp en un clic para que tus clientes siempre vuelvan.</p>
+        <div class="hero-ctas">
+          <a href="registro.html" class="btn btn-primary">Empezar prueba gratis (5 días)</a>
+          <a href="https://wa.me/573204253132?text=Hola%2C%20quiero%20conocer%20Mimados%20para%20mi%20veterinaria" class="btn btn-wa" target="_blank" rel="noopener">Hablar por WhatsApp</a>
+        </div>
+        <p class="microcopy">Funciona en celular y computador · Sin instalaciones complicadas · Precios en COP</p>
+      </div>
+
+      <div class="mockup-card">
+        <div class="mockup-header">
+          <strong>Recordatorio listo</strong>
+          <span class="pill-alerta">Refuerzo en 3 días</span>
+        </div>
+        <p><strong>Mascota:</strong> Luna (Golden Retriever)</p>
+        <p><strong>Dueño:</strong> Carlos Gómez</p>
+        <div class="wa-preview">
+          "¡Hola Carlos! En Veterinaria Huellitas te recordamos que a <strong>Luna</strong> le toca su refuerzo de <strong>Rabia</strong> el viernes. ¿Te agendamos espacio? 🐾"
+        </div>
+        <a href="#modulos" class="btn btn-wa" style="width:100%;">Enviar por WhatsApp (1 clic)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problema vs Solución -->
+  <section>
+    <div class="container grid-2">
+      <div class="card">
+        <h3>Sin Mimados...</h3>
+        <ul>
+          <li>Citas de baño anotadas en hojas que se pierden o se cruzan.</li>
+          <li>Clientes que olvidan el refuerzo de vacunas y no regresan.</li>
+          <li>Buscar el historial de una mascota toma varios minutos.</li>
+          <li>Programas complejos y costosos que nadie en el equipo quiere usar.</li>
+        </ul>
+      </div>
+      <div class="card card-teal">
+        <h3>Con Mimados</h3>
+        <ul>
+          <li>Agenda diaria clara para peluquería y servicios de baño.</li>
+          <li>Alertas automáticas de vacunas próximas y baños vencidos.</li>
+          <li>Ficha completa de cada mascota y su propietario en segundos.</li>
+          <li>Sistema liviano, amigable y configurable con los módulos que necesitas.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Módulos -->
+  <section id="modulos">
+    <div class="container">
+      <h2 class="section-title">Todo lo que tu veterinaria usa cada día</h2>
+      <p class="section-subtitle">Activa solo los módulos que tu negocio necesita y personalízalo con tu logo y colores.</p>
+      <div class="grid-4">
+        <div class="card">
+          <h3>Ficha de Mascota</h3>
+          <p>Datos del dueño, especie, raza, peso, fecha de nacimiento y observaciones clínicas clave.</p>
+        </div>
+        <div class="card">
+          <h3>Vacunas y Desparasitación</h3>
+          <p>Registra producto, lote, fecha de aplicación y próximo refuerzo con alerta automática.</p>
+        </div>
+        <div class="card">
+          <h3>Agenda de Peluquería</h3>
+          <p>Organiza baños y cortes por fecha, hora, responsable, precio en COP y estado de la cita.</p>
+        </div>
+        <div class="card">
+          <h3>Retención WhatsApp</h3>
+          <p>Envía recordatorios amigables en un clic para llenar tu agenda con clientes que ya confían en ti.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Precios -->
+  <section id="precios">
+    <div class="container">
+      <h2 class="section-title">Planes simples y claros en COP</h2>
+      <p class="section-subtitle">Prueba <strong>Mimados</strong> gratis por 5 días y elige el plan que mejor se ajuste a tu veterinaria.</p>
+      <div class="grid-2" style="max-width: 780px; margin: 0 auto;">
+        <div class="pricing-card">
+          <h3>Plan Mensual</h3>
+          <div class="precio">$40.000</div>
+          <p class="microcopy">COP / mes</p>
+          <ul>
+            <li>✅ Fichas de mascotas y propietarios ilimitadas</li>
+            <li>✅ Control de vacunas y desparasitación</li>
+            <li>✅ Agenda de peluquería y baños</li>
+            <li>✅ Recordatorios por WhatsApp</li>
+          </ul>
+          <a href="#LINK_WOMPI_MENSUAL" class="btn btn-outline" style="width:100%;">Elegir Mensual</a>
+        </div>
+
+        <div class="pricing-card destacado">
+          <span class="tag-ahorro">Ahorras $15.000 COP</span>
+          <h3>Plan Trimestral</h3>
+          <div class="precio">$105.000</div>
+          <p class="microcopy">COP / cada 3 meses</p>
+          <ul>
+            <li>✅ Todo lo del plan mensual</li>
+            <li>✅ Prioridad en soporte y acompañamiento</li>
+            <li>✅ Configuración inicial guiada</li>
+            <li>✅ Ideal para crecer tu retención</li>
+          </ul>
+          <a href="#LINK_WOMPI_TRIMESTRAL" class="btn btn-primary" style="width:100%;">Elegir Trimestral</a>
+        </div>
+      </div>
+      <p class="microcopy" style="text-align:center; margin-top:16px;">¿Ya usas otra de nuestras apps? Pregunta por el <strong>10% de descuento en combos multi-app</strong>.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section>
+    <div class="container" style="max-width: 780px;">
+      <h2 class="section-title">Preguntas frecuentes</h2>
+      <div class="faq-item">
+        <strong>¿Necesito instalar algo en el computador?</strong>
+        No. Mimados funciona desde el navegador en computador o celular y también puedes instalarlo como app en la pantalla de inicio de tu teléfono.
+      </div>
+      <div class="faq-item">
+        <strong>¿Cómo funcionan los recordatorios por WhatsApp?</strong>
+        La app te avisa qué mascotas tienen refuerzo de vacuna próximo o baño pendiente y abre el mensaje ya redactado en WhatsApp para que solo presiones enviar.
+      </div>
+      <div class="faq-item">
+        <strong>¿Puedo poner el logo de mi veterinaria?</strong>
+        Sí. La configuración modular permite guardar el nombre de tu negocio, logo y color principal para tus clientes.
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <h2 style="margin-bottom:10px;">Haz que tus clientes siempre vuelvan con Mimados</h2>
+      <p>Escríbenos y activamos tu prueba gratis hoy mismo.</p>
+      <a href="https://wa.me/573204253132?text=Hola%2C%20quiero%20activar%20mi%20prueba%20gratis%20de%20Mimados" class="btn btn-wa" target="_blank" rel="noopener">Activar por WhatsApp</a>
+      <p style="margin-top:20px; font-size:0.85rem;">© 2026 Mimados · Gestión modular para veterinarias y peluquerías caninas</p>
+    </div>
+  </footer>
+
+</body>
+</html>
